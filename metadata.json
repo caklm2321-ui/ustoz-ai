@@ -1,0 +1,8 @@
+{
+  "name": "Ustoz-Tuzatuvchi",
+  "description": "Tashlama — Tuzat! Buzilgan buyumlar nosozligini aniqlash, ta'mirlash narxini yangisi bilan solishtirish, chiqindi va CO2 tejamini hisoblash hamda usta topish yoki 3 qadamli DIY yo'riqnomasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
