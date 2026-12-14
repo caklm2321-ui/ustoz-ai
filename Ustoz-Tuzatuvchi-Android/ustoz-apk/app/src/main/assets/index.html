@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ustoz-Tuzatuvchi — Tashlama, Tuzat!</title>
+<meta name="claude:search" content="Ta'mirlash startapi uchun MVP demo ilova: foydalanuvchi buzilgan buyum rasmini yuklaydi yoki tayyor namunani tanlaydi, ilova nosozlik tashxisi, yangi narx va ta'mir narxi solishtiruvi, chiqindi va CO2 tejamini hisoblaydi. Natijadan so'ng yaqin ustalarga buyurtma berish yoki 3 qadamli o'zi tuzatish yo'riqnomasi. Zumrad-yashil va to'q ko'k eko-tech uslubidagi, mobilga moslashuvchan sahifa.">
+<meta name="theme-color" content="#0f172a">
+<style>
+:root{
+  --em:#10b981; --em-d:#059669; --em-l:#d1fae5; --em-xl:#ecfdf5;
+  --navy:#0f172a; --navy-2:#1e293b; --slate:#334155; --muted:#64748b; --line:#e2e8f0;
+  --bg:#f1f5f9; --white:#fff; --amber:#f59e0b; --red:#ef4444; --blue:#3b82f6;
+  --r:18px; --sh:0 10px 30px -12px rgba(15,23,42,.18); --sh-s:0 2px 8px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--navy);line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+
+/* ===== HEADER ===== */
+header{background:radial-gradient(1200px 400px at 85% -50%,rgba(16,185,129,.35),transparent 60%),linear-gradient(135deg,#0f172a 0%,#13203a 60%,#0f2a2a 100%);color:#fff;padding:22px 0 26px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto -10% -60px auto;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.18),transparent 70%);pointer-events:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,var(--em),#047857);display:grid;place-items:center;box-shadow:0 8px 24px -6px rgba(16,185,129,.6);flex-shrink:0}
+.logo svg{width:30px;height:30px}
+.brand h1{font-size:clamp(20px,3.4vw,28px);letter-spacing:.08em;font-weight:900;line-height:1.1}
+.brand h1 span{color:var(--em)}
+.slogan{color:#a7f3d0;font-size:clamp(13px,1.8vw,15px);margin-top:3px;font-weight:500}
+.eco-chip{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:9px 14px;border-radius:999px;backdrop-filter:blur(6px)}
+.eco-chip b{font-size:18px;color:#6ee7b7;font-variant-numeric:tabular-nums}
+.eco-chip small{color:#cbd5e1;font-size:12px;display:block;line-height:1.1}
+.eco-chip .leaf{font-size:22px}
+.eco-chip.bump{animation:bump .6s}
+@keyframes bump{40%{transform:scale(1.12);box-shadow:0 0 0 6px rgba(16,185,129,.25)}}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px;position:relative;z-index:1}
+.stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;transition:.3s}
+.stat .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(16,185,129,.16);flex-shrink:0}
+.stat .lbl{font-size:12.5px;color:#cbd5e1;display:flex;align-items:center;gap:6px}
+.stat .val{font-size:clamp(18px,2.6vw,24px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.live{width:7px;height:7px;border-radius:50%;background:var(--em);box-shadow:0 0 0 0 rgba(16,185,129,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+.stat.flash{background:rgba(16,185,129,.22);border-color:rgba(16,185,129,.6)}
+.plus{position:absolute;right:12px;top:8px;color:#6ee7b7;font-weight:800;font-size:13px;animation:rise 1.6s forwards;pointer-events:none}
+.stat{position:relative}
+@keyframes rise{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+
+/* ===== STEPPER ===== */
+.stepper{display:flex;gap:8px;margin:22px 0 16px;flex-wrap:wrap}
+.st{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--muted);transition:.3s}
+.st i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-size:13px;font-weight:800}
+.st.on{color:var(--navy);border-color:var(--em);box-shadow:0 0 0 3px var(--em-l)}
+.st.on i{background:var(--em);color:#fff}
+.st.done i{background:var(--em-d);color:#fff}
+.st.done{color:var(--em-d)}
+
+/* ===== CARD ===== */
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sh);border:1px solid rgba(226,232,240,.8);padding:24px}
+.card+.card{margin-top:18px}
+.h2{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;margin-bottom:4px}
+.h2 .num{background:var(--navy);color:#fff;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+
+.grid2{display:grid;grid-template-columns:1fr 1.1fr;gap:22px}
+.drop{border:2px dashed #cbd5e1;border-radius:16px;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;background:linear-gradient(180deg,#f8fafc,#fff);position:relative;overflow:hidden;transition:.25s}
+.drop.has{border-style:solid;border-color:var(--em);padding:0}
+.drop .ph{font-size:44px;margin-bottom:8px}
+.drop p{color:var(--muted);font-size:14px}
+.drop img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.drop .clear{position:absolute;top:10px;right:10px;z-index:3;background:rgba(15,23,42,.75);color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px;display:none}
+.drop.has .clear{display:block}
+.upbtns{display:flex;gap:10px;margin-top:12px}
+.upbtns label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px;cursor:pointer;transition:.2s}
+.upbtns label:hover{border-color:var(--em);background:var(--em-xl)}
+.upbtns input{display:none}
+
+.vis{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:20px;text-align:center}
+.vis .big{font-size:86px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(-3deg)}}
+.vis .tag{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.04em;margin-bottom:10px;text-transform:uppercase}
+.vis .t{font-weight:800;font-size:19px;margin-top:8px}
+.vis .crack{position:absolute;width:120px;height:120px;opacity:.9}
+.vis .warn{position:absolute;top:14px;left:14px;background:#ef4444;font-size:12px;font-weight:700;padding:4px 9px;border-radius:8px}
+
+.lbl2{font-weight:700;font-size:14px;margin:0 0 8px;display:block}
+.samples{display:grid;gap:10px;margin-bottom:18px}
+.sample{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;text-align:left;transition:.2s;width:100%}
+.sample:hover{border-color:var(--em);transform:translateY(-1px);box-shadow:var(--sh-s)}
+.sample.sel{border-color:var(--em);background:var(--em-xl);box-shadow:0 0 0 3px var(--em-l)}
+.sample .e{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:24px;flex-shrink:0}
+.sample b{display:block;font-size:14.5px}
+.sample small{color:var(--muted);font-size:12.5px}
+.sample .go{margin-left:auto;color:var(--em-d);font-weight:800;font-size:18px}
+textarea{width:100%;min-height:92px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;resize:vertical;font-size:15px;outline:none;transition:.2s;background:#fff}
+textarea:focus,select:focus{border-color:var(--em);box-shadow:0 0 0 3px var(--em-l)}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+.row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+select{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;outline:none;font-size:14px;flex:1;min-width:180px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:12.5px;padding:5px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--slate);transition:.2s}
+.chip:hover{background:var(--em-xl);border-color:var(--em);color:var(--em-d)}
+
+.cta{margin-top:18px;width:100%;padding:16px 20px;border-radius:14px;background:linear-gradient(135deg,var(--em),var(--em-d));color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 12px 24px -10px rgba(5,150,105,.7);transition:.2s;position:relative;overflow:hidden}
+.cta:hover{transform:translateY(-2px);box-shadow:0 16px 30px -10px rgba(5,150,105,.8)}
+.cta:active{transform:translateY(0)}
+.cta::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 3.2s infinite}
+@keyframes shine{60%,100%{left:130%}}
+.cta[disabled]{opacity:.7;pointer-events:none}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* ===== LOADER ===== */
+#loader{display:none;text-align:center;padding:36px 20px}
+.scan{width:150px;height:150px;margin:0 auto 18px;border-radius:22px;position:relative;overflow:hidden;background:var(--navy);display:grid;place-items:center;font-size:64px;box-shadow:var(--sh)}
+.scan img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:.85}
+.scan::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--em);box-shadow:0 0 18px 6px rgba(16,185,129,.7);animation:scanl 1.1s ease-in-out infinite alternate;top:0}
+@keyframes scanl{to{top:calc(100% - 3px)}}
+.scan .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(16,185,129,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(16,185,129,.18) 1px,transparent 1px);background-size:18px 18px}
+#ltext{font-weight:700;font-size:16px;min-height:24px}
+.bar{height:8px;border-radius:99px;background:var(--bg);max-width:380px;margin:14px auto 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--em),#34d399);border-radius:99px}
+.lsteps{display:flex;justify-content:center;gap:16px;margin-top:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.lsteps span.ok{color:var(--em-d);font-weight:700}
+
+/* ===== RESULTS ===== */
+#results{display:none}
+.rhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.rthumb{width:62px;height:62px;border-radius:14px;overflow:hidden;display:grid;place-items:center;font-size:32px;flex-shrink:0;background:var(--bg)}
+.rthumb img{width:100%;height:100%;object-fit:cover}
+.rhead h3{font-size:20px;font-weight:800;line-height:1.2}
+.rhead .meta{color:var(--muted);font-size:13.5px}
+.conf{margin-left:auto;background:var(--em-xl);border:1px solid #a7f3d0;color:var(--em-d);padding:7px 12px;border-radius:12px;font-weight:800;font-size:13.5px;text-align:center}
+.conf small{display:block;font-weight:600;color:var(--muted);font-size:11px}
+
+.rgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.blk{border-radius:16px;padding:18px;border:1px solid var(--line);background:#fff;opacity:0;transform:translateY(14px);animation:in .5s forwards}
+.blk:nth-child(2){animation-delay:.12s}.blk:nth-child(3){animation-delay:.24s}.blk:nth-child(4){animation-delay:.36s}
+@keyframes in{to{opacity:1;transform:none}}
+.blk h4{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:800}
+.blk h4 .bi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:16px}
+.diag-t{font-size:17px;font-weight:800;line-height:1.35}
+.lvl{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 11px;border-radius:999px;font-weight:700;font-size:13px}
+.lvl.l0{background:var(--em-l);color:#065f46}.lvl.l1{background:#fef3c7;color:#92400e}.lvl.l2{background:#fee2e2;color:#991b1b}
+.diag-p{margin-top:10px;font-size:13.5px;color:var(--slate)}
+.diag-p b{color:var(--navy)}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl td{padding:9px 0;border-bottom:1px dashed var(--line)}
+.tbl td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl .old{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(239,68,68,.6)}
+.save{margin-top:12px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:1px solid #6ee7b7;border-radius:14px;padding:14px}
+.save small{font-weight:700;color:#065f46;font-size:13px}
+.save .v{font-size:clamp(22px,3.4vw,28px);font-weight:900;color:var(--em-d);font-variant-numeric:tabular-nums;line-height:1.2}
+.save .p{display:inline-block;background:var(--em);color:#fff;font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px;margin-left:4px;vertical-align:middle}
+.pbar{height:9px;border-radius:99px;background:#fff;margin-top:10px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--em);border-radius:99px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.eco-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.eco-row:last-child{border-bottom:none}
+.eco-row .ei{font-size:24px;width:42px;height:42px;border-radius:12px;background:var(--em-xl);display:grid;place-items:center;flex-shrink:0}
+.eco-row b{font-size:17px;font-variant-numeric:tabular-nums}
+.eco-row small{display:block;color:var(--muted);font-size:13px}
+.ball{background:linear-gradient(135deg,#0f172a,#134e4a);color:#fff;border:none;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden}
+.ball h4{color:#a7f3d0}
+.ball .pts{font-size:clamp(40px,6vw,54px);font-weight:900;color:#6ee7b7;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 30px rgba(16,185,129,.5)}
+.ball .unit{font-weight:800;letter-spacing:.06em;margin-top:4px}
+.ball p{color:#cbd5e1;font-size:13px;margin-top:10px;max-width:280px}
+.ball .lvlbar{width:100%;max-width:280px;height:8px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:12px;overflow:hidden}
+.ball .lvlbar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#a7f3d0);width:0;transition:width 1.2s}
+.ball .conf2{position:absolute;inset:0;pointer-events:none}
+
+/* ===== STEP 3 ===== */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 18px}
+.tab{padding:14px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;text-align:center}
+.tab small{display:block;font-weight:600;font-size:12px;color:var(--muted)}
+.tab.on{border-color:var(--em);background:var(--em-xl);color:#065f46;box-shadow:0 0 0 3px var(--em-l)}
+.pane{display:none;animation:in .4s forwards}
+.pane.on{display:block}
+.city{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-size:14px;color:var(--slate)}
+.city select{flex:0 1 auto;min-width:150px;padding:8px 10px}
+.masters{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ms{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;background:#fff;transition:.2s}
+.ms:hover{box-shadow:var(--sh);transform:translateY(-2px)}
+.ms .top2{display:flex;gap:12px;align-items:center}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;flex-shrink:0;position:relative}
+.av .vf{position:absolute;right:-2px;bottom:-2px;background:var(--em);border:2px solid #fff;width:18px;height:18px;border-radius:50%;font-size:10px;display:grid;place-items:center}
+.ms h5{font-size:15.5px;font-weight:800;line-height:1.2}
+.ms .role{font-size:12.5px;color:var(--muted)}
+.ms .rt{display:flex;gap:8px;flex-wrap:wrap;font-size:13px}
+.ms .rt span{background:var(--bg);padding:4px 8px;border-radius:8px;font-weight:600}
+.ms .rt .star{background:#fef3c7;color:#92400e}
+.ms .addr{font-size:12.5px;color:var(--muted)}
+.ms .pr{font-size:13.5px}
+.ms .pr b{color:var(--em-d)}
+.order{margin-top:auto;padding:11px;border-radius:12px;background:var(--navy);color:#fff;font-weight:700;font-size:14px;transition:.2s}
+.order:hover{background:var(--em-d)}
+.order.sent{background:var(--em);pointer-events:none}
+.badge-v{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--em-d);font-weight:700}
+
+.diy{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+.dstep{display:flex;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:#fff}
+.dstep .n{width:36px;height:36px;border-radius:11px;background:var(--em);color:#fff;font-weight:900;display:grid;place-items:center;flex-shrink:0;font-size:16px}
+.dstep b{display:block;font-size:15px;margin-bottom:3px}
+.dstep p{font-size:13.5px;color:var(--slate)}
+.tools{border:1px solid var(--line);border-radius:14px;padding:16px;background:#f8fafc;height:fit-content}
+.tools h6{font-size:14px;font-weight:800;margin-bottom:10px}
+.tools ul{list-style:none;display:grid;gap:8px}
+.tools li{display:flex;gap:8px;align-items:center;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.tools li::before{content:"✓";color:var(--em-d);font-weight:900}
+.safety{margin-bottom:12px;border-radius:14px;padding:12px 14px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start;background:#fffbeb;border:1px solid #fde68a;color:#78350f}
+.safety.red{background:#fef2f2;border-color:#fecaca;color:#7f1d1d}
+.diy-foot{margin-top:6px;font-size:13px;color:var(--muted)}
+.btn-ghost{padding:11px 16px;border-radius:12px;border:1.5px solid var(--line);font-weight:700;font-size:14px;background:#fff;transition:.2s}
+.btn-ghost:hover{border-color:var(--em);color:var(--em-d)}
+.again{display:flex;justify-content:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+
+/* ===== MODAL / TOAST ===== */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal.on{display:flex;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.mbox{background:#fff;border-radius:22px;padding:28px 24px;max-width:400px;width:100%;text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.4);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.check{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;background:var(--em);display:grid;place-items:center;box-shadow:0 0 0 10px var(--em-l)}
+.check svg{width:40px;height:40px;stroke:#fff;stroke-width:4;fill:none;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .6s .2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.mbox h3{font-size:20px;margin-bottom:6px}
+.mbox p{color:var(--slate);font-size:14.5px}
+.mbox .oid{margin:14px 0;background:var(--bg);border-radius:12px;padding:10px;font-size:13.5px;display:grid;gap:4px;text-align:left}
+.mbox .oid div{display:flex;justify-content:space-between;gap:10px}
+.mbox .oid b{text-align:right}
+.mbox .cta{margin-top:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;z-index:60;transition:.35s;box-shadow:var(--sh);max-width:92vw;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0)}
+
+footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 0 40px}
+footer b{color:var(--em-d)}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width:900px){
+  .masters{grid-template-columns:1fr 1fr}
+  .diy{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .grid2,.rgrid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr;gap:10px}
+  .stat{padding:11px 14px}
+  .masters{grid-template-columns:1fr}
+  .card{padding:18px}
+  .drop{min-height:220px}
+  .conf{margin-left:0}
+  .eco-chip{width:100%;justify-content:center}
+  .vis .tag{margin-top:26px;font-size:11px;max-width:90%}
+}
+@media (max-width:420px){
+  .tab{font-size:13.5px;padding:12px 8px}
+  .st{font-size:12.5px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
+        </div>
+        <div>
+          <h1>USTOZ-<span>TUZATUVCHI</span></h1>
+          <div class="slogan">Tashlama — Tuzat! Hamyoning va tabiatni asra</div>
+        </div>
+      </div>
+      <div class="eco-chip" id="ecoChip">
+        <span class="leaf">🌿</span>
+        <div><small>Sizning Eko-Ballaringiz</small><b id="myEco">0</b></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat" id="s1"><div class="ic">🔧</div><div><div class="lbl"><span class="live"></span>Tuzatilgan buyumlar</div><div class="val" id="vItems">1,248 ta</div></div></div>
+      <div class="stat" id="s2"><div class="ic">♻️</div><div><div class="lbl"><span class="live"></span>Oldi olingan chiqindi</div><div class="val" id="vWaste">3.4 tonna</div></div></div>
+      <div class="stat" id="s3"><div class="ic">💰</div><div><div class="lbl"><span class="live"></span>Aholi tejagan pul</div><div class="val" id="vMoney">420 mln so‘m</div></div></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="stepper">
+    <div class="st on" id="st1"><i>1</i>Buyumni kiritish</div>
+    <div class="st" id="st2"><i>2</i>Eko-iqtisodiy tahlil</div>
+    <div class="st" id="st3"><i>3</i>Yechim tanlash</div>
+  </div>
+
+  <!-- STEP 1 -->
+  <section class="card" id="step1">
+    <div class="h2"><span class="num">1</span>Buzilgan buyumni kiriting</div>
+    <div class="sub">Rasmga oling yoki yuklang, muammoni qisqa yozing — qolganini Ustoz-Tuzatuvchi hisoblaydi.</div>
+    <div class="grid2">
+      <div>
+        <div class="drop" id="drop">
+          <button class="clear" id="clearImg" title="Tozalash" aria-label="Rasmni olib tashlash">✕</button>
+          <div id="dropEmpty">
+            <div class="ph">📸</div>
+            <p><b>Buyum rasmini yuklang</b><br>yoki o‘ngdagi tayyor demo namunani tanlang</p>
+          </div>
+        </div>
+        <div class="upbtns">
+          <label>📷 Kamera<input type="file" accept="image/*" capture="environment" id="fileCam"></label>
+          <label>🖼️ Galereya<input type="file" accept="image/*" id="fileGal"></label>
+        </div>
+      </div>
+
+      <div>
+        <span class="lbl2">⚡ Jonli Demo Namunalar</span>
+        <div class="samples" id="samples"></div>
+
+        <label class="lbl2" for="desc">✍️ Muammoni qisqa yozing</label>
+        <textarea id="desc" placeholder="Masalan: Telefon ekrani singan, sumka zamogi buzildi, velosiped zanjiri tushib ketyapti..."></textarea>
+        <div class="chips" id="chips"></div>
+        <div class="row">
+          <select id="catSel" aria-label="Buyum turi">
+            <option value="auto">🤖 Buyum turi: Avtomatik aniqlash</option>
+          </select>
+        </div>
+        <button class="cta" id="analyzeBtn">🔍 AI Tashxis va Foyda Hisoblash</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card" id="step2" style="display:none">
+    <div id="loader">
+      <div class="scan" id="scanBox"><div class="grid"></div><span id="scanIcon">🔧</span></div>
+      <div id="ltext">Rasm tahlil qilinmoqda...</div>
+      <div class="bar"><i id="lbar"></i></div>
+      <div class="lsteps" id="lsteps"><span>Tasvir</span><span>Tashxis</span><span>Narxlar</span><span>Eko-ta’sir</span></div>
+    </div>
+    <div id="results">
+      <div class="h2"><span class="num">2</span>Eko-iqtisodiy tahlil natijasi</div>
+      <div class="sub">Tashlab yuborish o‘rniga ta’mirlasangiz nima yutasiz?</div>
+      <div class="rhead">
+        <div class="rthumb" id="rThumb"></div>
+        <div><h3 id="rName"></h3><div class="meta" id="rMeta"></div></div>
+        <div class="conf"><span id="rConf">94%</span><small>Tashxis aniqligi</small></div>
+      </div>
+      <div class="rgrid">
+        <div class="blk">
+          <h4><span class="bi" style="background:#e0f2fe">🩺</span>Nosozlik tashxisi</h4>
+          <div class="diag-t" id="dText"></div>
+          <div class="lvl" id="dLvl"></div>
+          <div class="diag-p" id="dPart"></div>
+        </div>
+        <div class="blk">
+          <h4><span class="bi" style="background:#fef3c7">👛</span>Hamyon foydasi</h4>
+          <table class="tbl">
+            <tr><td>🛒 Yangi buyum narxi</td><td class="old" id="pNew"></td></tr>
+            <tr><td>🔧 Ta’mirlash narxi</td><td id="pRep"></td></tr>
+          </table>
+          <div class="save">
+            <small>Sizning sof foydangiz:</small>
+            <div class="v"><span id="pSave"></span> <span class="p" id="pPct"></span></div>
+            <div class="pbar"><i id="pBar"></i></div>
+          </div>
+        </div>
+        <div class="blk">
+          <h4><span class="bi" style="background:var(--em-l)">🌍</span>Ekologik hissa</h4>
+          <div class="eco-row"><div class="ei">🗑️</div><div><b id="eWaste"></b><small id="eWasteN"></small></div></div>
+          <div class="eco-row"><div class="ei">🌳</div><div><b id="eCo2"></b><small id="eCo2N"></small></div></div>
+        </div>
+        <div class="blk ball">
+          <h4>🏅 Qo‘shiladigan Eko-Ball</h4>
+          <div class="pts" id="ePts">+0</div>
+          <div class="unit">EKO-BALL</div>
+          <div class="lvlbar"><i id="eLvl"></i></div>
+          <p id="eLvlT">Eko-Ballarni hamkor do‘konlarda chegirmaga almashtiring.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="card" id="step3" style="display:none">
+    <div class="h2"><span class="num">3</span>Yechimni tanlang</div>
+    <div class="sub">Tasdiqlangan ustaga yuboring yoki xavfsiz yo‘riqnoma bilan o‘zingiz tuzating.</div>
+    <div class="tabs">
+      <button class="tab on" data-p="pA">🛠️ <span>Ustaga yuborish<small>Yaqin atrofdagi ustalar</small></span></button>
+      <button class="tab" data-p="pB">🙌 <span>O‘zim tuzataman<small>3 qadamli yo‘riqnoma</small></span></button>
+    </div>
+    <div class="pane on" id="pA">
+      <div class="city">📍 Hudud:
+        <select id="city">
+          <option>Qo‘qon</option><option>Farg‘ona</option><option>Marg‘ilon</option><option>Toshkent</option><option>Namangan</option><option>Andijon</option><option>Samarqand</option>
+        </select>
+        <span id="cityNote">— 3 ta tasdiqlangan usta topildi</span>
+      </div>
+      <div class="masters" id="masters"></div>
+    </div>
+    <div class="pane" id="pB">
+      <div class="diy">
+        <div>
+          <div id="safety"></div>
+          <div id="dsteps"></div>
+          <div class="diy-foot">💡 Qiyin bo‘lsa, istalgan payt «Ustaga yuborish» bo‘limiga qayting.</div>
+        </div>
+        <div class="tools"><h6>🧰 Kerakli asboblar</h6><ul id="tools"></ul></div>
+      </div>
+    </div>
+    <div class="again">
+      <button class="btn-ghost" id="againBtn">➕ Yangi buyum tekshirish</button>
+    </div>
+  </section>
+</main>
+
+<footer>© 2026 <b>Ustoz-Tuzatuvchi</b> · Har bir tuzatilgan buyum — tabiatga qaytgan nafas 🌱</footer>
+
+<div class="modal" id="modal">
+  <div class="mbox">
+    <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h3>Ustaga so‘rov yuborildi!</h3>
+    <p id="mText">Usta 5 daqiqada bog‘lanadi.</p>
+    <div class="oid" id="mOid"></div>
+    <button class="cta" id="mClose">Ajoyib, rahmat!</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= YORDAMCHI FUNKSIYALAR ================= */
+var $ = function(id){ return document.getElementById(id); };
+function grp(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function som(n){ return grp(n) + ' so‘m'; }
+function r5(n){ return Math.max(5000, Math.round(n / 5000) * 5000); }
+function trim(x, d){ return parseFloat(x.toFixed(d)).toString(); }
+function norm(s){
+  return (' ' + (s || '') + ' ').toLowerCase()
+    .replace(/[‘’'`ʻʼ´]/g, '')
+    .replace(/[_\-.,;:!?()«»"\/\\]+/g, ' ')
+    .replace(/\s+/g, ' ');
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var WB = '(^|[^a-z0-9\\u0400-\\u04ff])';
+function hasKw(t, k){ return new RegExp(WB + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(t); }
+function hash(s){ var h = 2166136261; for (var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return Math.abs(h); }
+function ease(t){ return 1 - Math.pow(1 - t, 3); }
+function tween(from, to, ms, cb){
+  var st = performance.now();
+  function f(now){ var p = Math.min(1, (now - st) / ms); cb(from + (to - from) * ease(p)); if (p < 1) requestAnimationFrame(f); }
+  requestAnimationFrame(f);
+}
+var toastT;
+function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 2800); }
+
+/* ================= BILIMLAR BAZASI ================= */
+/* np: yangi narx, rp: ta’mir narxi, w: chiqindi (kg), c: CO2 (kg), df: standart nosozlik indeksi */
+var CATS = [
+{ id:'small', label:'Maishiy texnika', spec:'texnika', mat:'elektron/plastik', yrs:300, grad:'linear-gradient(135deg,#f59e0b,#ea580c)',
+  items:[
+    {k:['dazmol','utyug','утюг','дазмол'], n:'Dazmol', i:'♨️', np:450000, rp:45000, w:1.8, c:12.4},
+    {k:['elektr choynak','choynak','chaynik','чайник','чойнак'], n:'Elektr choynak', i:'🫖', np:320000, rp:35000, w:1.2, c:9.6},
+    {k:['fen','soch quritgich','фен'], n:'Soch quritgich (fen)', i:'💨', np:350000, rp:40000, w:0.7, c:7.8, df:1},
+    {k:['changyutgich','pilesos','пылесос','чангютгич'], n:'Changyutgich', i:'🧹', np:1600000, rp:160000, w:5.5, c:42, df:2},
+    {k:['blender','mikser','kofemashina','kofe mashina','multivarka','toster','myasorubka','gosht maydalagich'], n:'Oshxona texnikasi', i:'🍳', np:700000, rp:70000, w:2.5, c:18, df:2},
+    {k:['mikrotolqin','mikrovolnovka','микроволнов'], n:'Mikroto‘lqinli pech', i:'📟', np:1400000, rp:150000, w:12, c:60},
+    {k:['lampa','chiroq','lyustra','torsher','лампа'], n:'Chiroq / lampa', i:'💡', np:380000, rp:40000, w:1.5, c:11, df:1},
+    {k:['ventilyator','вентилятор'], n:'Ventilyator', i:'🌀', np:450000, rp:45000, w:3, c:20, df:2}
+  ],
+  faults:[
+    {k:['qizima','isima','qizdirma','isitma','sovuq','qizimay'], d:'Termoregulyator yoki qizdirish elementi kontakti uzilgan', lvl:0, f:1, part:'Termoregulyator kontakti / termosaqlagich',
+      s:[['Tokdan uzing va soviting','Buyumni rozetkadan chiqarib, kamida 30 daqiqa soviting. Hech qachon tok ostida ochmang!'],
+         ['Korpusni ochib, multimetr bilan tekshiring','Orqa qopqoq vintlarini oching. Multimetrni «uzluksizlik» rejimiga qo‘yib, shnur va termoregulyator kontaktlarini tekshiring — signal yo‘q joy uzilgan joy.'],
+         ['Kontaktni tozalang yoki almashtiring','Kuygan kontaktni nozik jilvir qog‘oz bilan tozalang yoki 15–25 ming so‘mlik yangi termoregulyator/termosaqlagich o‘rnating. Yig‘ib, sinab ko‘ring.']]},
+    {k:['yoqilma','yonma','ishlama','tok','ochib','ishlamay'], d:'Elektr shnuri yoki vilka ichida sim uzilgan / termosaqlagich kuygan', lvl:0, f:0.9, part:'Elektr shnuri, vilka, termosaqlagich'},
+    {k:['aylanma','shovqin','tortma','sorma','motor','dvigatel','gullilla'], d:'Dvigatel ko‘mir cho‘tkalari yeyilgan yoki podshipnik moysiz qolgan', lvl:1, f:1.5, part:'Ko‘mir cho‘tkalar, podshipnik'},
+    {k:['bug','par','oqyap','tomchi','suv oq','ohak','nakip','oqib'], d:'Bug‘/suv kanali ohak (nakip) bilan to‘lgan yoki zichlagich yeyilgan', lvl:0, f:0.8, part:'Bug‘ kanali, rezina zichlagich'},
+    {k:['singan','sindi','sinib','yorilgan','darz','tutqich','ruchka'], d:'Korpus yoki tutqich mexanik shikastlangan', lvl:0, f:0.9, part:'Plastik korpus / tutqich'}
+  ],
+  s:[['Tokdan uzing va soviting','Buyumni rozetkadan chiqaring va to‘liq soviting. Tok ostida hech qanday ish qilmang.'],
+     ['Shnur va kontaktlarni tekshiring','Korpusni oching, multimetr bilan shnur, vilka va ichki kontaktlarni «uzluksizlik» rejimida tekshiring.'],
+     ['Nosoz qismni almashtiring','Uzilgan sim yoki kuygan saqlagichni almashtiring, barcha ulanishlarni izolyatsiya qiling, yig‘ib sinab ko‘ring.']],
+  t:['Krestli va tekis otvyortka','Multimetr','Nozik jilvir qog‘oz','Izolyatsion lenta','Ehtiyot qism (termoregulyator/saqlagich)'],
+  warn:'Elektr xavfsizligi: ishni faqat rozetkadan uzilgan va sovigan buyumda bajaring.' },
+
+{ id:'big', label:'Yirik maishiy texnika', spec:'yirik', mat:'metall/elektron', yrs:500, grad:'linear-gradient(135deg,#64748b,#334155)',
+  items:[
+    {k:['kir yuvish','kirmoshin','kir mashina','stiralka','стиральн','кир ювиш'], n:'Kir yuvish mashinasi', i:'🧺', np:4800000, rp:450000, w:65, c:290},
+    {k:['muzlatgich','xolodilnik','holodilnik','холодильник','музлатгич'], n:'Muzlatgich', i:'🧊', np:6500000, rp:600000, w:60, c:350, df:1},
+    {k:['konditsioner','kondisioner','кондиционер'], n:'Konditsioner', i:'❄️', np:5500000, rp:450000, w:40, c:300, df:1},
+    {k:['televizor','tv','телевизор','televizr'], n:'Televizor', i:'📺', np:4500000, rp:450000, w:10, c:250, df:3},
+    {k:['gaz plita','plita','duxovka','pech','плита'], n:'Gaz plita / pech', i:'🔥', np:3000000, rp:200000, w:30, c:120, df:5},
+    {k:['idish yuvish','posudomoyka'], n:'Idish yuvish mashinasi', i:'🍽️', np:5000000, rp:400000, w:45, c:250}
+  ],
+  faults:[
+    {k:['suv chiqar','suv ket','tiqil','nasos','filtr','suv qol','suv tur'], d:'Drenaj nasosi filtri tiqilib qolgan', lvl:0, f:0.4, part:'Drenaj filtri, nasos',
+      s:[['Tokdan uzing va suvni yoping','Mashinani rozetkadan chiqaring, suv kranini yoping.'],
+         ['Filtrni oching','Pastki burchakdagi qopqoqni oching, tagiga lagan va latta qo‘yib, filtrni soat millariga teskari burab chiqaring.'],
+         ['Tozalab joyiga qo‘ying','Filtrdagi tanga, tugma, ip va kirlarni tozalang, iliq suvda yuving, mahkam burab qo‘ying va qisqa dastur bilan sinab ko‘ring.']],
+      t:['Sayoz lagan yoki tog‘ora','Latta / sochiq','Tekis otvyortka','Eski tish cho‘tkasi']},
+    {k:['sovutma','muzlatma','sovuq emas','freon','sovimay','sovitmay'], d:'Termostat (rele) ishdan chiqqan yoki freon kamaygan', lvl:2, f:1.2, part:'Termostat, freon tizimi'},
+    {k:['aylanma','baraban','remen','shovqin','titra','sakra'], d:'Baraban remeni yeyilgan yoki podshipnik shovqin qilmoqda', lvl:1, f:0.8, part:'Remen (tasma), podshipnik'},
+    {k:['ekran','tasvir','korinma','qora','chiziq','rasm yoq'], d:'Ekran yoritgichi (LED podsvetka) lentasi kuygan', lvl:1, f:1, part:'LED podsvetka lentalari'},
+    {k:['yoqilma','ishlama','tok','yonma','ishlamay'], d:'Boshqaruv platasidagi quvvat bloki yoki saqlagich kuygan', lvl:1, f:1, part:'Quvvat bloki, saqlagich'},
+    {k:['olov','alanga','gorelka','termopara','yonmay'], d:'Gorelka teshiklari tiqilgan yoki termopara ishdan chiqqan', lvl:1, f:0.6, part:'Gorelka, termopara'}
+  ],
+  s:[['Tok, suv yoki gazni o‘chiring','Avval qurilmani tokdan uzing; gaz/suvga ulangan bo‘lsa, ventilni yoping.'],
+     ['Oddiy tekshiruvlarni bajaring','Filtrlar, shlanglar, vilka va saqlagichni ko‘zdan kechiring, changni tozalang. Ichki platalarga tegmang.'],
+     ['Natijani qayd eting','Xato kodi yoki belgilarni yozib, suratga oling — muammo qolsa, bu ma’lumot ustaga vaqt va pulni tejaydi.']],
+  t:['Otvyortka to‘plami','Fonar','Latta','Telefon (xato kodini suratga olish uchun)'],
+  warn:'Yirik texnika — tok, gaz va freon bilan ishlash xavfli. Faqat oddiy tozalash ishlarini o‘zingiz bajaring.', red:true },
+
+{ id:'gadget', label:'Gadjet va elektronika', spec:'gadjet', mat:'elektron', yrs:1000, grad:'linear-gradient(135deg,#3b82f6,#6366f1)',
+  items:[
+    {k:['telefon','smartfon','iphone','ayfon','samsung','redmi','xiaomi','телефон'], n:'Smartfon', i:'📱', np:3500000, rp:550000, w:0.2, c:60},
+    {k:['planshet','ipad','планшет'], n:'Planshet', i:'📲', np:3000000, rp:500000, w:0.5, c:90},
+    {k:['noutbuk','laptop','kompyuter','ноутбук','компьютер','macbook'], n:'Noutbuk', i:'💻', np:7000000, rp:600000, w:2.2, c:300, df:2},
+    {k:['quloqchin','naushnik','airpods','наушник'], n:'Quloqchin', i:'🎧', np:250000, rp:40000, w:0.15, c:4, df:3},
+    {k:['zaryadka','zaryadlovchi','zaryad qurilma','kabel','powerbank','зарядк'], n:'Zaryadlovchi / kabel', i:'🔌', np:120000, rp:15000, w:0.1, c:2, df:1},
+    {k:['smart soat','aqlli soat','smartwatch'], n:'Aqlli soat', i:'⌚', np:1200000, rp:200000, w:0.05, c:15}
+  ],
+  faults:[
+    {k:['ekran','displey','oyna','sing','sindi','sinib','yorilgan','darz','sensor'], d:'Ekran moduli (displey/sensor oynasi) singan — modulni almashtirish kerak', lvl:1, f:1, part:'Ekran moduli',
+      s:[['Ma’lumotlarni saqlang','Iloji bo‘lsa, telefonni bulutga yoki kompyuterga zaxiralang (backup).'],
+         ['Siniqlarni himoyalang','Ekranga shaffof skotch yoki himoya plyonkasi yopishtiring — shisha zarralari to‘kilmaydi va barmoq kesilmaydi.'],
+         ['To‘g‘ri ehtiyot qismni tanlang','Model nomini aniqlang (Sozlamalar → Telefon haqida) va sifatli ekran modulini buyurtma qiling. O‘rnatishni ustaga ishonish tavsiya etiladi.']],
+      t:['Himoya plyonkasi yoki skotch','Plastik ochqich (medalyator)','Nozik otvyortkalar to‘plami','Fen (yelimni yumshatish uchun)']},
+    {k:['zaryad','quvvat','batareya','akkumulyator','tez tug','tez otir','shishgan','shishib'], d:'Batareya yeyilgan yoki zaryad porti chang bilan to‘lgan', lvl:0, f:0.55, part:'Batareya / zaryad porti'},
+    {k:['yoqilma','ochib','ishlama','qotib','sekin','virus','qizib','qiziyap'], d:'Dasturiy nosozlik yoki sovutish tizimi changga to‘lgan', lvl:1, f:0.5, part:'Dasturiy ta’minot, sovutgich'},
+    {k:['ovoz','dinamik','mikrofon','eshitilma','bir tomoni'], d:'Dinamik/mikrofon to‘rlari ifloslangan yoki sim (shleyf) uzilgan', lvl:0, f:0.4, part:'Dinamik, sim, razyom'},
+    {k:['suv','namlik','hol bol','suvga'], d:'Namlik tushgan — platani tozalash (oksidlanishni ketkazish) kerak', lvl:2, f:0.8, part:'Asosiy plata'}
+  ],
+  s:[['Ma’lumotlarni zaxiralang','Har qanday ta’mirdan oldin rasmlar va kontaktlarni bulutga yoki kompyuterga saqlang.'],
+     ['Port va to‘rlarni tozalang','Qurilmani o‘chirib, zaryad porti va dinamik to‘rini yog‘och tish tozalagich va yumshoq cho‘tka bilan ehtiyotkorlik bilan tozalang.'],
+     ['Diagnostika qiling','Batareya holatini sozlamalardan tekshiring, boshqa kabel bilan sinab ko‘ring; muammo qolsa — ustaga yuboring.']],
+  t:['Yog‘och tish tozalagich','Yumshoq cho‘tka','Mikrofibra salfetka','Boshqa (ishlaydigan) kabel','Izopropil spirt'],
+  warn:'Shishgan batareyani teshmang va bukmang — yong‘in xavfi bor! Uni darhol ustaga topshiring.' },
+
+{ id:'shoes', label:'Poyabzal', spec:'poyabzal', mat:'rezina/sintetik', yrs:80, grad:'linear-gradient(135deg,#8b5cf6,#ec4899)',
+  items:[
+    {k:['krossovka','krasovka','krossovk','kedi','кроссовк','кеды'], n:'Krossovka', i:'👟', np:380000, rp:40000, w:0.9, c:14},
+    {k:['tufli','туфли','tufl'], n:'Tufli', i:'👞', np:450000, rp:45000, w:0.8, c:13},
+    {k:['etik','botinka','ботинк','сапог','etiklar'], n:'Etik / botinka', i:'🥾', np:650000, rp:60000, w:1.4, c:18},
+    {k:['shippak','tapochka','kalish','шлепанц'], n:'Shippak', i:'🩴', np:120000, rp:15000, w:0.5, c:5},
+    {k:['poyabzal','oyoq kiyim','обувь','пойабзал'], n:'Poyabzal', i:'👟', np:400000, rp:40000, w:0.9, c:14}
+  ],
+  faults:[
+    {k:['tagi','tag charm','tagcharm','podoshva','kochgan','kochib','kochdi','ajral','ochilib','yelim','ogzini och'], d:'Tagcharm (podoshva) yelim qatlami ajralgan', lvl:0, f:1, part:'Tagcharm yelim choki'},
+    {k:['yirtil','sokil','tikuv','teshil','teshik'], d:'Ustki qism tikuvi so‘kilgan yoki mato yirtilgan', lvl:0, f:0.9, part:'Ustki qism tikuvi',
+      s:[['Tozalang va quriting','Yirtilgan joyni kir va changdan tozalang, to‘liq quriting.'],
+         ['Ichidan yamoq qo‘ying','Ichki tomondan mos rangdagi mato yamoqni maxsus yelim bilan yopishtiring.'],
+         ['Mustahkam ip bilan tiking','Neylon ip va qalin igna bilan mayda qadamlarda qo‘lda tiking, uchlarini yaxshilab tugib qo‘ying.']],
+      t:['Qalin igna (bigiz)','Neylon / kapron ip','Mato yamoq','Poyabzal yelimi','Angishvona']},
+    {k:['poshna','kabluk','yeyil','qiyshay'], d:'Poshna (kabluk) yeyilgan — profilaktika qo‘yish kerak', lvl:0, f:0.8, part:'Poshna profilaktikasi'},
+    {k:['zamok','fermuar','molniya','bogich'], d:'Fermuar (zamok) slayderi bo‘shashgan', lvl:0, f:0.9, part:'Fermuar slayderi'}
+  ],
+  s:[['Tozalang va yog‘sizlantiring','Ko‘chgan joyni eski yelim va kirdan tozalang, mayda jilvir qog‘oz bilan g‘adir-budur qiling, aseton yoki spirt bilan arting.'],
+     ['Maxsus yelim surting','Ikkala yuzaga poliuretan poyabzal yelimini yupqa qatlamda surting va 10–15 daqiqa kuting.'],
+     ['Qisib, 24 soat qoldiring','Yuzalarni kuch bilan bosing, qisqich yoki rezina bog‘ich bilan mahkamlab, 24 soat tegmang. Uchini tikib qo‘ysangiz — yanada mustahkam.']],
+  t:['Poliuretan poyabzal yelimi','Aseton yoki spirt','Mayda jilvir qog‘oz','Qisqich yoki rezina bog‘ich','Cho‘tka'],
+  warn:'Yelim bilan ochiq havoda yoki shamollatiladigan xonada ishlang, qo‘lqop kiying.' },
+
+{ id:'furniture', label:'Mebel / Uy-ro‘zg‘or', spec:'mebel', mat:'yog‘och/metall', yrs:100, grad:'linear-gradient(135deg,#b45309,#78350f)',
+  items:[
+    {k:['stul','стул','taburetka','табурет','stulcha'], n:'Stul', i:'🪑', np:350000, rp:50000, w:4.5, c:18},
+    {k:['stol','стол','parta'], n:'Stol', i:'🪵', np:900000, rp:80000, w:15, c:45, df:1},
+    {k:['shkaf','javon','tumba','komod','шкаф','шифонер'], n:'Shkaf / javon', i:'🗄️', np:2500000, rp:150000, w:40, c:110, df:2},
+    {k:['divan','диван'], n:'Divan', i:'🛋️', np:4500000, rp:350000, w:45, c:180, df:1},
+    {k:['kreslo','кресло'], n:'Kreslo', i:'💺', np:1500000, rp:150000, w:15, c:70, df:1},
+    {k:['karavot','krovat','кровать','каравот'], n:'Karavot', i:'🛏️', np:3000000, rp:200000, w:35, c:120, df:1},
+    {k:['eshik','дверь','darvoza'], n:'Eshik', i:'🚪', np:1500000, rp:100000, w:20, c:60, df:2},
+    {k:['mebel','мебель'], n:'Mebel', i:'🪑', np:1200000, rp:100000, w:15, c:50}
+  ],
+  faults:[
+    {k:['oyog','oyoq','sing','sinib','sindi','singan','yorilgan','darz'], d:'Oyoq birikmasi (shkant/ship) singan, yog‘och tolasi yorilgan', lvl:0, f:1, part:'Oyoq birikmasi (ship-uya)'},
+    {k:['qimirla','likilla','gijirla','boshash','bushash','tebran','qaltira'], d:'Bo‘g‘imlar bo‘shashgan, eski yelim qatlami qurigan', lvl:0, f:0.6, part:'Bo‘g‘imlar, mahkamlagichlar',
+      s:[['Bo‘shagan bo‘g‘imni toping','Buyumni chayqatib, qaysi bo‘g‘im qimirlayotganini aniqlang va belgilang.'],
+         ['Tozalab, yangi yelim surting','Bo‘g‘imni ajrating, eski yelimni qirib tashlang, PVA duradgorlik yelimini surting.'],
+         ['Qisib, vintlarni torting','Qisqich bilan 24 soat qoldiring, so‘ng barcha vint va burchak mahkamlagichlarni torting.']]},
+    {k:['petlya','ilgak','yopilma','tortma','yashik','napravl','eshigi'], d:'Petlya yoki yo‘naltiruvchi (napravlyayushiy) ishdan chiqqan', lvl:0, f:0.7, part:'Petlya / yo‘naltiruvchi',
+      s:[['Petlyani tekshiring','Eshikni ochib, petlya vintlari bo‘shaganini yoki petlya singanini aniqlang.'],
+         ['Vint uyasini tiklang','Vint aylanib ketsa, uyaga yelimlangan gugurt cho‘pi yoki yog‘och shkant qo‘yib, qayta burang.'],
+         ['Sozlang yoki almashtiring','Petlyaning sozlash vintlari bilan eshikni tekislang; singan bo‘lsa, 15–30 ming so‘mlik yangisini o‘rnating.']],
+      t:['Krestli otvyortka','Yangi petlya / vintlar','PVA yelim','Gugurt cho‘pi yoki shkant','Drel']},
+    {k:['qoplama','yirtil','mato','charm','dog','teshil'], d:'Qoplama (mato/charm) yirtilgan — qayta qoplash kerak', lvl:1, f:2.5, part:'Qoplama (peretyajka)'}
+  ],
+  s:[['Singan joyni tozalang','Singan oyoq va uyani eski yelim, chang va qirindilardan tozalang. Yoriq bo‘lsa, ehtiyotkorlik bilan ajrating.'],
+     ['Yelim va shkant bilan biriktiring','Ikkala yuzaga PVA duradgorlik yelimini surting, kerak bo‘lsa yangi yog‘och shkant (ship) qo‘yib, joyiga o‘rnating.'],
+     ['Qisqich bilan 24 soat qoldiring','Qisqich yoki kamar bilan mahkam torting, ortiqcha yelimni nam latta bilan arting. 24 soatdan so‘ng burchak mahkamlagich qo‘shing.']],
+  t:['PVA duradgorlik yelimi','Yog‘och shkant (8 mm)','Qisqich (struptsina) yoki kamar','Drel','Jilvir qog‘oz','Rezina bolg‘a'],
+  warn:'Ta’mirlangan mebelga yelim to‘liq qurimaguncha (24 soat) og‘irlik tushirmang.' },
+
+{ id:'textile', label:'Sumka va kiyim', spec:'tikuv', mat:'sintetik mato/charm', yrs:200, grad:'linear-gradient(135deg,#0ea5e9,#14b8a6)',
+  items:[
+    {k:['sumka','сумк','portfel','hamyon'], n:'Sumka', i:'👜', np:250000, rp:35000, w:0.7, c:9},
+    {k:['ryukzak','рюкзак','ryuksak'], n:'Ryukzak', i:'🎒', np:350000, rp:40000, w:0.9, c:12},
+    {k:['kurtka','palto','куртк','пальто','plash'], n:'Kurtka', i:'🧥', np:700000, rp:50000, w:1.2, c:25},
+    {k:['shim','jinsi','dzhinsi','koylak','kostyum','libos','yubka','джинс','брюки'], n:'Kiyim', i:'👖', np:280000, rp:25000, w:0.5, c:10, df:2},
+    {k:['chamadon','чемодан'], n:'Chamadon', i:'🧳', np:900000, rp:80000, w:4, c:35, df:3},
+    {k:['soyabon','zontik','зонт'], n:'Soyabon', i:'☂️', np:120000, rp:20000, w:0.4, c:4, df:2}
+  ],
+  faults:[
+    {k:['zamok','zamogi','fermuar','molniya','yopilma','молни'], d:'Fermuar (zamok) slayderi bo‘shashgan yoki tishlari chiqib ketgan', lvl:0, f:1, part:'Fermuar slayderi'},
+    {k:['tutqich','ruchka','qayish','bandi','lyamka','uzil','uzildi'], d:'Tutqich (qayish) tikuvi uzilgan', lvl:0, f:0.9, part:'Tutqich tikuvi',
+      s:[['Uzilgan joyni tayyorlang','Eski iplarni olib tashlang, tutqichni joyiga to‘g‘ri qo‘yib, to‘g‘nog‘ich bilan mahkamlang.'],
+         ['Kvadrat-X tikuv bilan tiking','Qalin neylon ip bilan «kvadrat ichida X» shaklida tiking — bu eng mustahkam usul.'],
+         ['Uchlarini mahkamlang','Ipning uchlarini bir necha marta tugib, zajigalka bilan ehtiyotkorlik bilan eriting (faqat sintetik ip).']],
+      t:['Qalin igna','Neylon ip','To‘g‘nog‘ich','Angishvona','Qaychi']},
+    {k:['yirtil','teshik','teshil','sokil','tikuv','sokildi'], d:'Mato yirtilgan yoki tikuv so‘kilgan', lvl:0, f:0.8, part:'Mato / tikuv'},
+    {k:['gildirak','koles','gildiragi'], d:'Chamadon g‘ildiragi singan', lvl:0, f:1.1, part:'G‘ildirak bloki'},
+    {k:['tugma','knopka','pugovitsa'], d:'Tugma/knopka uzilgan', lvl:0, f:0.4, part:'Tugma'}
+  ],
+  s:[['Slayderni tekshiring','Fermuarni oxirigacha tushiring, tishlar butunligini va slayder bo‘shaganini tekshiring.'],
+     ['Slayderni yengil qising','Ombir bilan slayderning ikki yon tomonini juda yengil qising — u tishlarni qayta tuta boshlaydi.'],
+     ['Moylab sinab ko‘ring','Tishlarga sham yoki quruq sovun surting, bir necha marta ochib-yoping. Tishlar singan bo‘lsa — slayderni almashtiring.']],
+  t:['Ombir (passatij)','Sham yoki quruq sovun','Igna va mustahkam ip','Ehtiyot slayder'],
+  warn:'' },
+
+{ id:'bike', label:'Velosiped va transport', spec:'velo', mat:'metall/rezina', yrs:500, grad:'linear-gradient(135deg,#22c55e,#0d9488)',
+  items:[
+    {k:['velosiped','velik','велосипед','велик'], n:'Velosiped', i:'🚲', np:2200000, rp:120000, w:14, c:96},
+    {k:['samokat','самокат'], n:'Samokat', i:'🛴', np:1800000, rp:150000, w:9, c:70},
+    {k:['aravacha','kolyaska','коляска'], n:'Bolalar aravachasi', i:'👶', np:1500000, rp:100000, w:8, c:50, df:3}
+  ],
+  faults:[
+    {k:['gildirak','shina','kamera','teshil','dami','havo','pachaq','yorilgan'], d:'Ichki kamera teshilgan — yamoq (latka) kerak', lvl:0, f:0.4, part:'Ichki kamera'},
+    {k:['zanjir','tsep','sakra','tushib','tushyap'], d:'Zanjir cho‘zilgan yoki yulduzchadan tushib ketmoqda', lvl:0, f:0.6, part:'Zanjir, tezlik almashtirgich',
+      s:[['Zanjirni joyiga kiygizing','Velosipedni teskari qo‘ying, zanjirni kichik yulduzchaga ilib, pedalni sekin aylantiring.'],
+         ['Tozalang va moylang','Zanjirni latta bilan artib, har bir bo‘g‘imga 1 tomchidan maxsus moy tomizing.'],
+         ['Tarangligini sozlang','Orqa g‘ildirak gaykalarini bo‘shatib, g‘ildirakni orqaga torting — zanjir 1–1.5 sm salqi bo‘lsin.']],
+      t:['Zanjir moyi','Latta','Kalitlar to‘plami (15 mm)','Qo‘lqop']},
+    {k:['tormoz','toxta','toxtamay'], d:'Tormoz kolodkalari yeyilgan, trosi bo‘shashgan', lvl:0, f:0.7, part:'Kolodka, tros'},
+    {k:['spitsa','qiyshay','vosmyorka','egil','egilgan'], d:'G‘ildirak qiyshaygan (vosmyorka) — spitsalarni tortish kerak', lvl:1, f:1, part:'G‘ildirak spitsalari'}
+  ],
+  s:[['G‘ildirakni yechib, kamerani chiqaring','Shina ochqich bilan shinani chetidan ko‘tarib, ichki kamerani ehtiyotkorlik bilan chiqaring.'],
+     ['Teshikni toping','Kamerani shishirib, suvli idishga botiring — pufakchalar chiqqan joy teshik. Belgilab qo‘ying.'],
+     ['Yamoq yopishtiring','Joyni jilvirlang, yelim surting, 5 daqiqadan so‘ng yamoqni mahkam bosing. Shinani joyiga qo‘yib, me’yorida shishiring.']],
+  t:['Yamoq to‘plami (aptechka)','Shina ochqich (montirovka)','Nasos','Kalitlar to‘plami','Suvli idish'],
+  warn:'Ta’mirdan so‘ng tormozni albatta sinab ko‘ring.' },
+
+{ id:'plumb', label:'Santexnika', spec:'santex', mat:'metall/plastik', yrs:400, grad:'linear-gradient(135deg,#06b6d4,#2563eb)',
+  items:[
+    {k:['kran','smesitel','jomrak','смеситель','кран'], n:'Kran (smesitel)', i:'🚰', np:350000, rp:40000, w:1.2, c:10},
+    {k:['unitaz','bachok','бачок','унитаз'], n:'Unitaz bachogi', i:'🚽', np:600000, rp:50000, w:3, c:25},
+    {k:['dush','лейка','душ'], n:'Dush', i:'🚿', np:300000, rp:30000, w:0.8, c:7, df:1}
+  ],
+  faults:[
+    {k:['oqyap','tomchi','tomizyap','oqib','sizib','tomayap','toxtamay','oqadi'], d:'Rezina prokladka (zichlagich) yoki kran-buksa yeyilgan', lvl:0, f:1, part:'Prokladka / kran-buksa'},
+    {k:['bosim','sekin','kam suv','tiqil','ohak'], d:'Aerator (to‘rcha) ohak bilan tiqilgan', lvl:0, f:0.5, part:'Aerator to‘rchasi'},
+    {k:['tutqich','ruchka','dastak','sing','singan','sindi'], d:'Tutqich yoki kartrij singan', lvl:0, f:1.3, part:'Kartrij / tutqich'}
+  ],
+  s:[['Suvni yoping','Kvartira yoki xonadagi asosiy ventilni yoping, kranni ochib qolgan suvni chiqaring.'],
+     ['Kranni ajrating','Dekorativ qopqoqni olib, rozvodnoy kalit bilan kran-buksani burab chiqaring.'],
+     ['Prokladkani almashtiring','3–5 ming so‘mlik yangi rezina prokladkani qo‘ying, rezbaga FUM lenta o‘rab, yig‘ing va suvni oching.']],
+  t:['Rozvodnoy kalit','Yangi prokladka / kran-buksa','FUM lenta','Latta','Sirka (ohakni tozalash uchun)'],
+  warn:'' },
+
+{ id:'acc', label:'Soat va aksessuarlar', spec:'soat', mat:'metall/shisha', yrs:1000, grad:'linear-gradient(135deg,#a16207,#ca8a04)',
+  items:[
+    {k:['soat','часы','qol soati'], n:'Qo‘l soati', i:'⌚', np:400000, rp:40000, w:0.1, c:5},
+    {k:['kozoynak','ochki','очки','кўзойнак'], n:'Ko‘zoynak', i:'👓', np:350000, rp:40000, w:0.05, c:2, df:2}
+  ],
+  faults:[
+    {k:['toxta','yurma','batareyka','orqada','qoldi'], d:'Batareyka tugagan yoki mexanizm moyi qotgan', lvl:0, f:0.5, part:'Batareyka / mexanizm'},
+    {k:['oyna','sing','singan','darz','tirnal','linza'], d:'Oyna/linza singan yoki tirnalgan', lvl:0, f:1, part:'Oyna / linza'},
+    {k:['qayish','bilaguzuk','dastak','vint','ramka','bosh','tushib'], d:'Qayish yoki ramka vinti chiqib ketgan', lvl:0, f:0.4, part:'Qayish / mikrovint'}
+  ],
+  s:[['Yaxshi yoritilgan joy tanlang','Mayda detallar yo‘qolmasligi uchun stolga oq mato yozing.'],
+     ['Mikrovintni joyiga qo‘ying','Nozik otvyortka bilan vintni burang; tushib qolsa, iplik qulfi yelimidan bir tomchi tomizing.'],
+     ['Batareykani almashtiring','Orqa qopqoqni ochqich bilan oching, bir xil markali batareyka qo‘yib, qopqoqni yoping.']],
+  t:['Nozik otvyortkalar to‘plami','Pinset','Orqa qopqoq ochqich','Mikrofibra salfetka','Mos batareyka'],
+  warn:'' }
+];
+
+var GENERIC = {
+  id:'generic', label:'Umumiy buyum', spec:'universal', mat:'aralash (plastik/metall)', yrs:250, grad:'linear-gradient(135deg,#10b981,#0f766e)',
+  faults:[
+    {k:['sing','sinib','sindi','singan','yorilgan','darz','kochgan','kochib','ajral'], d:'Mexanik shikast: korpus yoki biriktiruvchi qism singan', lvl:0, f:1, part:'Biriktiruvchi qism'},
+    {k:['ishlama','yoqilma','yonma','tok','ishlamay','ochib'], d:'Elektr zanjirida uzilish yoki kontakt oksidlangan', lvl:1, f:1.2, part:'Elektr kontaktlari'},
+    {k:['yirtil','teshik','teshil','sokil'], d:'Material yirtilgan yoki tikuv so‘kilgan', lvl:0, f:0.8, part:'Material / tikuv'},
+    {k:['oqyap','tomchi','sizib','oqib'], d:'Zichlagich (prokladka) yeyilgan', lvl:0, f:0.6, part:'Zichlagich'},
+    {k:[], d:'Umumiy eskirish: biriktiruvchi qismlar bo‘shashgan yoki yeyilgan', lvl:0, f:1, part:'Mahkamlagichlar'}
+  ],
+  s:[['Ko‘zdan kechiring va suratga oling','Shikast joyini yaxshi yorug‘likda ko‘rib chiqing, suratga oling — bu usta bilan muloqotni tezlashtiradi.'],
+     ['Xavfsiz holatga keltiring','Elektr bo‘lsa tokdan uzing; changni tozalang, bo‘shagan vint va mahkamlagichlarni torting.'],
+     ['Oddiy biriktirish yoki ustaga','Mayda siniqni universal yelim bilan biriktiring; murakkab bo‘lsa, «Ustaga yuborish» bo‘limidan foydalaning.']],
+  t:['Otvyortka to‘plami','Universal yelim','Ombir (passatij)','Izolyatsion lenta','Jilvir qog‘oz'],
+  warn:''
+};
+
+/* ============ USTALAR ============ */
+var MASTERS = {
+  texnika:{role:'Maishiy texnika ustasi', names:['Akmaljon Rahimov','Sherzod Qodirov','Ravshan Ergashev'], w:['6 oy','3 oy','6 oy']},
+  yirik:{role:'Yirik texnika ustasi', names:['Bahodir Yusupov','Jasurbek Mirzayev','Olimjon Tursunov'], w:['1 yil','6 oy','6 oy']},
+  gadjet:{role:'Gadjet ustasi', names:['Diyorbek Sobirov','Javohir Alimov','Sardor Nazarov'], w:['3 oy','6 oy','3 oy']},
+  poyabzal:{role:'Poyabzal ustasi', names:['Abdurashid aka','Muhammadali Xoliqov','Ilhom Rasulov'], w:['3 oy','2 oy','3 oy']},
+  mebel:{role:'Duradgor-mebel ustasi', names:['Valijon Usmonov','Farrux Hamidov','Komil Saidov'], w:['1 yil','6 oy','6 oy']},
+  tikuv:{role:'Tikuvchi-ta’mirchi', names:['Dilnoza Karimova','Gulnora Abdullayeva','Mohira Zokirova'], w:['3 oy','2 oy','3 oy']},
+  velo:{role:'Veloservis ustasi', names:['Shohruh Islomov','Azizbek Qosimov','Bekzod Jo‘rayev'], w:['3 oy','3 oy','2 oy']},
+  santex:{role:'Santexnik', names:['Nodir Ahmedov','Umid Toshpo‘latov','Rustam Holmatov'], w:['6 oy','6 oy','3 oy']},
+  soat:{role:'Soatsoz-ustasi', names:['Habibullo aka','Anvar Sharipov','Otabek Nurmatov'], w:['6 oy','3 oy','3 oy']},
+  universal:{role:'Universal usta', names:['Akmaljon Rahimov','Valijon Usmonov','Dilnoza Karimova'], w:['3 oy','6 oy','3 oy']}
+};
+var M_BASE = [
+  {r:4.9, rv:312, d:800, exp:'12 yil', eta:'~25 daqiqa', a:'Istiqlol ko‘chasi, 14-uy', pm:1, col:'#10b981'},
+  {r:4.8, rv:187, d:1300, exp:'8 yil', eta:'~40 daqiqa', a:'Markaziy bozor yonida', pm:0.95, col:'#3b82f6'},
+  {r:4.7, rv:96, d:2100, exp:'15 yil', eta:'~1 soat', a:'Navbahor mahallasi', pm:1.1, col:'#8b5cf6'}
+];
+
+/* ============ DEMO NAMUNALAR ============ */
+var SAMPLES = [
+  {cat:'Maishiy texnika', title:'Dazmol qizimayapti', i:'♨️', bg:'#fef3c7', grad:'linear-gradient(135deg,#f59e0b,#ea580c)',
+   text:'Dazmolim yoqiladi, chirog‘i ham yonadi, lekin umuman qizimayapti.'},
+  {cat:'Poyabzal', title:'Krossovka tagi ko‘chgan', i:'👟', bg:'#ede9fe', grad:'linear-gradient(135deg,#8b5cf6,#ec4899)',
+   text:'Krossovkamning tagi (podoshvasi) old qismidan ko‘chib ketdi, yurganda ochilib qolyapti.'},
+  {cat:'Mebel/Uy-ro‘zg‘or', title:'Stul oyog‘i singan', i:'🪑', bg:'#ffedd5', grad:'linear-gradient(135deg,#b45309,#78350f)',
+   text:'Yog‘och stulning bitta oyog‘i bo‘g‘imidan sinib qoldi, o‘tirib bo‘lmayapti.'}
+];
+var CHIPS = ['📱 Telefon ekrani singan','👜 Sumka zamogi buzildi','🚲 Velosiped zanjiri tushyapti','🫖 Choynak ishlamayapti','🚰 Kran tomchilayapti','🧺 Kir mashina suv chiqarmayapti'];
+
+/* ================= HOLAT ================= */
+var state = { items:1248, waste:3400, money:420000000, eco:0 };
+var input = { img:null, fileName:'', sample:null };
+var last = null;
+
+/* ================= RENDER: STATISTIKA ================= */
+function renderStats(s){
+  $('vItems').textContent = Math.round(s.items).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' ta';
+  $('vWaste').textContent = trim(s.waste / 1000, 3) + ' tonna';
+  $('vMoney').textContent = trim(s.money / 1e6, 1) + ' mln so‘m';
+  $('myEco').textContent = grp(s.eco);
+}
+function plusFx(id, txt){
+  var el = $(id); el.classList.add('flash');
+  var p = document.createElement('span'); p.className = 'plus'; p.textContent = txt; el.appendChild(p);
+  setTimeout(function(){ el.classList.remove('flash'); p.remove(); }, 1600);
+}
+function bumpStats(r){
+  var from = {items:state.items, waste:state.waste, money:state.money, eco:state.eco};
+  state.items += 1; state.waste += r.w; state.money += r.save; state.eco += r.pts;
+  var to = {items:state.items, waste:state.waste, money:state.money, eco:state.eco};
+  tween(0, 1, 1400, function(p){
+    renderStats({items:from.items + (to.items - from.items) * p, waste:from.waste + (to.waste - from.waste) * p,
+      money:from.money + (to.money - from.money) * p, eco:from.eco + (to.eco - from.eco) * p});
+  });
+  plusFx('s1', '+1'); plusFx('s2', '+' + trim(r.w, 2) + ' kg'); plusFx('s3', '+' + grp(r.save));
+  var c = $('ecoChip'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
+}
+
+/* ================= STEP 1: UI ================= */
+function buildSamples(){
+  var box = $('samples');
+  SAMPLES.forEach(function(s, idx){
+    var b = document.createElement('button');
+    b.className = 'sample'; b.type = 'button';
+    b.innerHTML = '<div class="e" style="background:' + s.bg + '">' + s.i + '</div><div><small>' + esc(s.cat) + '</small><b>' + esc(s.title) + '</b></div><span class="go">›</span>';
+    b.addEventListener('click', function(){ pickSample(idx); });
+    box.appendChild(b);
+  });
+  var cb = $('chips');
+  CHIPS.forEach(function(c){
+    var b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = c;
+    b.addEventListener('click', function(){
+      clearSampleSel(); input.sample = null;
+      if (!input.img) resetDrop();
+      $('desc').value = c.replace(/^\S+\s/, '') + '.';
+      $('desc').focus();
+    });
+    cb.appendChild(b);
+  });
+  var sel = $('catSel');
+  CATS.forEach(function(c){ var o = document.createElement('option'); o.value = c.id; o.textContent = c.label; sel.appendChild(o); });
+}
+function clearSampleSel(){ document.querySelectorAll('.sample').forEach(function(x){ x.classList.remove('sel'); }); }
+function pickSample(idx){
+  var s = SAMPLES[idx];
+  clearSampleSel(); document.querySelectorAll('.sample')[idx].classList.add('sel');
+  input.sample = s; input.img = null; input.fileName = '';
+  $('desc').value = s.text; $('catSel').value = 'auto';
+  var d = $('drop'); d.classList.add('has');
+  $('dropEmpty').style.display = 'none';
+  removeMedia();
+  var v = document.createElement('div'); v.className = 'vis media'; v.style.background = s.grad;
+  v.innerHTML = '<span class="warn">⚠ NOSOZ</span><span class="tag">Jonli demo · ' + esc(s.cat) + '</span><div class="big">' + s.i + '</div>' +
+    '<svg class="crack" viewBox="0 0 100 100" style="right:18%;top:24%"><path d="M50 5 L44 30 L58 42 L40 62 L52 74 L38 96" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/></svg>' +
+    '<div class="t">' + esc(s.title) + '</div>';
+  d.appendChild(v);
+  toast('✅ Demo namuna yuklandi: ' + s.title);
+}
+function removeMedia(){ document.querySelectorAll('#drop .media').forEach(function(x){ x.remove(); }); }
+function resetDrop(){ removeMedia(); $('drop').classList.remove('has'); $('dropEmpty').style.display = ''; }
+function onFile(e){
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { toast('⚠️ Iltimos, rasm faylini tanlang'); return; }
+  var rd = new FileReader();
+  rd.onload = function(){
+    input.img = rd.result; input.fileName = f.name || ''; input.sample = null; clearSampleSel();
+    removeMedia();
+    var img = document.createElement('img'); img.className = 'media'; img.src = rd.result; img.alt = 'Yuklangan buyum rasmi';
+    $('drop').appendChild(img); $('drop').classList.add('has'); $('dropEmpty').style.display = 'none';
+    toast('📸 Rasm yuklandi. Endi muammoni qisqa yozing — tashxis aniqroq bo‘ladi');
+  };
+  rd.readAsDataURL(f);
+  e.target.value = '';
+}
+
+/* ================= "AI" TAHLIL ALGORITMI ================= */
+function diagnose(){
+  var desc = $('desc').value.trim();
+  var catSel = $('catSel').value;
+  var t = norm(desc + ' ' + input.fileName.replace(/\.[a-z0-9]+$/i, ''));
+  var best = null;
+  CATS.forEach(function(c){
+    c.items.forEach(function(it){
+      it.k.forEach(function(k){
+        if (hasKw(t, k)) {
+          var pos = t.search(new RegExp(WB + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+          var score = k.length * 10 - pos * 0.01;
+          if (!best || score > best.score) best = {cat:c, item:it, score:score};
+        }
+      });
+    });
+  });
+  var mode = 'item';
+  if (!best && catSel !== 'auto') {
+    var c0 = CATS.filter(function(c){ return c.id === catSel; })[0];
+    best = {cat:c0, item:c0.items[0]}; mode = 'cat';
+  }
+  var h = hash(t + (input.img ? input.img.length : 0));
+  var cat, item;
+  if (best) { cat = best.cat; item = best.item; }
+  else {
+    mode = 'generic'; cat = GENERIC;
+    var np = 250000 + (h % 12) * 50000;
+    var w = 0.8 + (h % 22) / 10;
+    var words = desc.split(/\s+/).filter(Boolean).slice(0, 3).join(' ');
+    item = {n: words ? '«' + words.replace(/[.,!?]+$/, '') + '»' : 'Yuklangan buyum', i:'🧰', np:np, rp:np * (0.1 + (h % 5) * 0.02), w:w, c:w * 6.5};
+  }
+  var fault = null;
+  for (var i = 0; i < cat.faults.length && !fault; i++) {
+    var fl = cat.faults[i];
+    for (var j = 0; j < fl.k.length; j++) { if (hasKw(t, fl.k[j])) { fault = fl; break; } }
+  }
+  var faultMatched = !!fault;
+  if (!fault) fault = cat.faults[(item.df !== undefined && cat.faults[item.df]) ? item.df : (cat.id === 'generic' ? cat.faults.length - 1 : 0)];
+
+  var newP = r5(item.np);
+  var repP = r5(item.rp * (fault.f || 1));
+  if (repP >= newP * 0.6) repP = r5(newP * 0.45);
+  var save = newP - repP;
+  var pct = Math.round(save / newP * 100);
+  var w = Math.round(item.w * 100) / 100;
+  var c = Math.round(item.c * 10) / 10;
+  var pts = Math.min(1500, Math.max(50, Math.round((w * 50 + c * 5) / 10) * 10));
+  var conf = mode === 'item' ? (faultMatched ? 93 + h % 5 : 87 + h % 4) : (mode === 'cat' ? 80 + h % 5 : 71 + h % 6);
+  return {cat:cat, item:item, fault:fault, newP:newP, repP:repP, save:save, pct:pct, w:w, c:c, pts:pts, conf:conf, mode:mode, desc:desc};
+}
+
+/* ================= STEP 2: ANIMATSIYA + NATIJA ================= */
+var busy = false;
+function analyze(){
+  if (busy) return;
+  var desc = $('desc').value.trim();
+  if (!desc && !input.img && !input.sample && $('catSel').value === 'auto') {
+    var b = $('analyzeBtn'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+    toast('⚠️ Rasm yuklang, demo namunani tanlang yoki muammoni yozing');
+    return;
+  }
+  busy = true; $('analyzeBtn').disabled = true;
+  var r = diagnose(); last = r;
+  setStep(2);
+  $('step3').style.display = 'none';
+  $('step2').style.display = 'block'; $('results').style.display = 'none'; $('loader').style.display = 'block';
+  var sb = $('scanBox'); sb.querySelectorAll('img').forEach(function(x){ x.remove(); });
+  if (input.img) { var im = document.createElement('img'); im.src = input.img; im.alt = ''; sb.insertBefore(im, sb.firstChild); $('scanIcon').style.display = 'none'; }
+  else { $('scanIcon').style.display = ''; $('scanIcon').textContent = r.item.i; }
+  $('step2').scrollIntoView({behavior:'smooth', block:'start'});
+
+  var msgs = ['📷 Tasvir va tavsif tahlil qilinmoqda...', '🩺 Nosozlik aniqlanmoqda...', '💹 Bozor narxlari solishtirilmoqda...', '🌍 Eko-ta’sir hisoblanmoqda...'];
+  var spans = $('lsteps').querySelectorAll('span');
+  spans.forEach(function(s){ s.classList.remove('ok'); });
+  var k = 0; $('ltext').textContent = msgs[0];
+  var bar = $('lbar'); bar.style.transition = 'none'; bar.style.width = '0';
+  void bar.offsetWidth; bar.style.transition = 'width 1.5s linear'; bar.style.width = '100%';
+  var iv = setInterval(function(){
+    spans[k].classList.add('ok'); spans[k].textContent = '✓ ' + spans[k].textContent.replace('✓ ', '');
+    k++; if (k < msgs.length) $('ltext').textContent = msgs[k];
+  }, 375);
+  setTimeout(function(){
+    clearInterval(iv);
+    spans.forEach(function(s){ s.classList.add('ok'); if (s.textContent.indexOf('✓') !== 0) s.textContent = '✓ ' + s.textContent; });
+    showResults(r);
+    busy = false; $('analyzeBtn').disabled = false;
+  }, 1500);
+}
+
+function showResults(r){
+  $('loader').style.display = 'none';
+  var res = $('results'); res.style.display = 'block';
+  res.querySelectorAll('.blk').forEach(function(b){ b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; });
+
+  var th = $('rThumb');
+  if (input.img) th.innerHTML = '<img src="' + input.img + '" alt="">';
+  else { th.textContent = r.item.i; th.style.background = r.cat.grad || 'var(--bg)'; }
+  if (input.img) th.style.background = '';
+  $('rName').textContent = r.item.n;
+  var src = r.mode === 'generic' ? 'Kalit so‘zlar asosida taxminiy baholash' : (r.mode === 'cat' ? 'Tanlangan tur: ' + r.cat.label : 'Toifa: ' + r.cat.label);
+  $('rMeta').textContent = src + ' · Material: ' + r.cat.mat;
+  $('rConf').textContent = r.conf + '%';
+
+  $('dText').textContent = r.fault.d;
+  var L = [['l0','🟢 Oson ta’mir'],['l1','🟡 O‘rtacha murakkablik'],['l2','🔴 Murakkab — usta tavsiya etiladi']][r.fault.lvl];
+  var dl = $('dLvl'); dl.className = 'lvl ' + L[0]; dl.textContent = L[1];
+  var days = ['1 kun ichida','1–2 kun','2–4 kun'][r.fault.lvl];
+  $('dPart').innerHTML = '<b>Nosoz qism:</b> ' + esc(r.fault.part || '—') + '<br><b>Taxminiy muddat:</b> ' + days;
+
+  $('pNew').textContent = som(r.newP);
+  $('pRep').textContent = som(r.repP);
+  var pb = $('pBar'); pb.style.transition = 'none'; pb.style.width = '0'; void pb.offsetWidth;
+  pb.style.transition = ''; setTimeout(function(){ pb.style.width = r.pct + '%'; }, 80);
+  $('pPct').textContent = r.pct + '% tejamkorlik!';
+  tween(0, r.save, 1200, function(v){ $('pSave').textContent = '+' + som(v); });
+
+  var wKg = trim(r.w, 2);
+  $('eWaste').textContent = wKg + ' kg ' + r.cat.mat + ' chiqindi';
+  $('eWasteN').textContent = 'Oldi olindi — tabiatda ' + r.cat.yrs + ' yil chirimaydi';
+  tween(0, r.c, 1200, function(v){ $('eCo2').textContent = trim(v, 1) + ' kg CO₂'; });
+  var months = r.c / 2.07, eq;
+  if (months <= 24) eq = '1 ta yosh daraxtning ' + Math.max(1, Math.round(months)) + ' oylik ishiga teng';
+  else eq = Math.max(2, Math.round(r.c / 24.8)) + ' ta yosh daraxtning 1 yillik ishiga teng';
+  $('eCo2N').textContent = 'Kamaytirilgan CO₂ izi — ' + eq;
+
+  tween(0, r.pts, 1300, function(v){ $('ePts').textContent = '+' + grp(v); });
+  var total = state.eco + r.pts;
+  var lv = total < 500 ? ['Yashil Yangi', 500] : total < 1500 ? ['Eko Faol', 1500] : total < 4000 ? ['Tabiat Himoyachisi', 4000] : ['Eko Ustoz', 10000];
+  setTimeout(function(){ $('eLvl').style.width = Math.min(100, total / lv[1] * 100) + '%'; }, 100);
+  $('eLvlT').textContent = 'Daraja: «' + lv[0] + '» · Jami: ' + grp(total) + ' ball. Hamkor do‘konlarda chegirmaga almashtiring.';
+
+  bumpStats(r);
+  buildStep3(r);
+  setTimeout(function(){ setStep(3); $('step3').style.display = 'block'; }, 700);
+}
+
+/* ================= STEP 3 ================= */
+function initials(n){ return n.split(' ').map(function(x){ return x[0]; }).join('').slice(0, 2).toUpperCase(); }
+function fmtDist(m){ return m < 1000 ? m + ' m' : trim(m / 1000, 1) + ' km'; }
+function buildMasters(r){
+  var spec = MASTERS[r.cat.spec] || MASTERS.universal;
+  var city = $('city').value;
+  var mult = city === 'Qo‘qon' ? 1 : 1 + (hash(city) % 4) / 10;
+  var box = $('masters'); box.innerHTML = '';
+  M_BASE.forEach(function(b, i){
+    var name = spec.names[i];
+    var price = r5(r.repP * b.pm);
+    var el = document.createElement('div'); el.className = 'ms';
+    el.innerHTML =
+      '<div class="top2"><div class="av" style="background:' + b.col + '">' + initials(name) + '<span class="vf">✓</span></div>' +
+      '<div><h5>' + esc(name) + '</h5><div class="role">' + esc(spec.role) + '</div><span class="badge-v">🛡️ Tasdiqlangan usta</span></div></div>' +
+      '<div class="rt"><span class="star">⭐ ' + b.r.toFixed(1) + ' (' + b.rv + ')</span><span>📍 ' + fmtDist(Math.round(b.d * mult / 100) * 100) + '</span><span>🛡️ Kafolat: ' + spec.w[i] + '</span></div>' +
+      '<div class="addr">🏠 ' + esc(city) + ', ' + b.a + ' · Tajriba: ' + b.exp + '</div>' +
+      '<div class="pr">Taxminiy narx: <b>' + som(price) + '</b> · Kelish: ' + b.eta + '</div>' +
+      '<button class="order" type="button">📨 Buyurtma berish</button>';
+    el.querySelector('.order').addEventListener('click', function(ev){ order(ev.currentTarget, name, spec.role, price, r); });
+    box.appendChild(el);
+  });
+  $('cityNote').textContent = '— ' + city + ' bo‘yicha 3 ta tasdiqlangan usta topildi';
+}
+function buildStep3(r){
+  buildMasters(r);
+  var steps = r.fault.s || r.cat.s, tools = r.fault.t || r.cat.t;
+  var sf = '';
+  if (r.fault.lvl === 2) sf += '<div class="safety red">⛔ <div><b>Diqqat:</b> bu nosozlik murakkab. Xavfsizlik va kafolat uchun ustaga yuborish tavsiya etiladi. Quyidagilar — faqat dastlabki choralar.</div></div>';
+  if (r.cat.warn) sf += '<div class="safety' + (r.cat.red ? ' red' : '') + '">⚠️ <div>' + esc(r.cat.warn) + '</div></div>';
+  $('safety').innerHTML = sf;
+  $('dsteps').innerHTML = steps.map(function(s, i){
+    return '<div class="dstep"><div class="n">' + (i + 1) + '</div><div><b>' + esc(s[0]) + '</b><p>' + esc(s[1]) + '</p></div></div>';
+  }).join('');
+  $('tools').innerHTML = tools.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('');
+  switchTab('pA');
+}
+function switchTab(id){
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('on', t.dataset.p === id); });
+  document.querySelectorAll('.pane').forEach(function(p){ p.classList.toggle('on', p.id === id); });
+}
+function order(btn, name, role, price, r){
+  btn.classList.add('sent'); btn.textContent = '✓ So‘rov yuborildi';
+  var id = 'UT-' + (1000 + Math.floor(Math.random() * 9000));
+  $('mText').innerHTML = '<b>' + esc(name) + '</b> (' + esc(role) + ') so‘rovingizni qabul qildi.<br>Usta <b>5 daqiqada</b> siz bilan bog‘lanadi.';
+  $('mOid').innerHTML =
+    '<div><span>Buyurtma raqami</span><b>' + id + '</b></div>' +
+    '<div><span>Buyum</span><b>' + esc(r.item.n) + '</b></div>' +
+    '<div><span>Taxminiy narx</span><b>' + som(price) + '</b></div>' +
+    '<div><span>Tejaladi</span><b style="color:var(--em-d)">+' + som(r.newP - price) + '</b></div>';
+  $('modal').classList.add('on');
+}
+
+/* ================= STEPPER ================= */
+function setStep(n){
+  for (var i = 1; i <= 3; i++) {
+    var e = $('st' + i);
+    e.classList.toggle('on', i === n);
+    e.classList.toggle('done', i < n);
+  }
+}
+function again(){
+  $('desc').value = ''; $('catSel').value = 'auto';
+  input = {img:null, fileName:'', sample:null};
+  clearSampleSel(); resetDrop();
+  $('step2').style.display = 'none'; $('step3').style.display = 'none';
+  setStep(1);
+  $('step1').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ================= HODISALAR ================= */
+buildSamples();
+renderStats(state);
+$('fileCam').addEventListener('change', onFile);
+$('fileGal').addEventListener('change', onFile);
+$('clearImg').addEventListener('click', function(){ input.img = null; input.fileName = ''; input.sample = null; clearSampleSel(); resetDrop(); });
+$('analyzeBtn').addEventListener('click', analyze);
+$('desc').addEventListener('keydown', function(e){ if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) analyze(); });
+document.querySelectorAll('.tab').forEach(function(t){ t.addEventListener('click', function(){ switchTab(t.dataset.p); }); });
+$('city').addEventListener('change', function(){ if (last) buildMasters(last); });
+$('mClose').addEventListener('click', function(){ $('modal').classList.remove('on'); toast('📞 Usta tez orada qo‘ng‘iroq qiladi. Rahmat!'); });
+$('modal').addEventListener('click', function(e){ if (e.target.id === 'modal') $('modal').classList.remove('on'); });
+$('againBtn').addEventListener('click', again);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') $('modal').classList.remove('on'); });
+
+/* test uchun */
+window.__UT = {diagnose:diagnose, norm:norm};
+})();
+</script>
+</body>
+</html>
